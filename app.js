@@ -49,7 +49,7 @@ function login(){setHero();
   if(!r.ok){$("#m").textContent=r.err||"Hata";toast("Giriş başarısız: "+(r.err||"Hata"),"err");return}toast("Giriş başarılı","ok");document.body.classList.remove("lg");U=r;nav(route)};
  $("#adm").onclick=e=>{e.preventDefault();adminLogin()}}
 
-function route(){const f=U.faz,dny=U.grup==="DNY",done=t=>"Ön Test tamamlandı. Teşekkürler!";
+function route(){const f=U.faz,dny=U.grup==="DNY",done=t=>"Bu test tamamlandı. Teşekkürler!";if(f==="FAZ_0_MIZAC")return U.mizac?msg("Mizaç ölçeğini tamamladın. Teşekkürler!"):scale();if(U.grup==="HAVUZ")return msg("Şu an aktif bir sınav bulunmamaktadır.");
  if(f==="FAZ_1_ONTEST"){if(dny&&!U.mizac)return scale();return U.done.on?msg(done()):intro("on","Arapça Ön Test")}
  if(f==="FAZ_2_UYGULAMA"){if(!dny)return msg("Şu an aktif bir sınav bulunmamaktadır.");return U.mizac?modul():msg("Mizaç ölçeğin eksik; lütfen öğretmenine haber ver.")}
  if(f==="FAZ_3_SONTEST")return U.done.son?msg(done()):intro("son","Arapça Son Test");
@@ -82,7 +82,7 @@ function test(tur){
   let sel=-1;app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{sel=+b.dataset.k;app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b));$("#nx").disabled=false});
   $("#nx").onclick=()=>{R.push({s:+((performance.now()-t0)/1000).toFixed(1),d:q.o[sel]===q.w?1:0,c:q.o[sel].a});i++;i<20?show():end()}};
  const end=async()=>{const puan=R.reduce((a,r)=>a+r.d*5,0),ort=+(R.reduce((a,r)=>a+r.s,0)/20).toFixed(1);
-  await call("saveTest",{kod:U.kod,tur,puan,ort,s:R.map(r=>r.s),d:R.map(r=>r.d),c:R.map(r=>r.c)},true);U.done[tur]=true;st();const bek=LS.g("ae_q",[]).length;toast(bek?"Cevaplar sunucuya gönderilemedi, cihazda saklandı":"Test kaydedildi",bek?"err":"ok");LS.g("ae_q",[]).length?msg("Ön Test tamamlandı.","Cevapların bu bilgisayarda saklandı ancak sunucuya henüz gönderilemedi. Lütfen sayfayı kapatmadan öğretmenine haber ver."):msg("Ön Test tamamlandı. Teşekkürler!")};
+  await call("saveTest",{kod:U.kod,tur,puan,ort,s:R.map(r=>r.s),d:R.map(r=>r.d),c:R.map(r=>r.c)},true);U.done[tur]=true;st();const bek=LS.g("ae_q",[]).length;toast(bek?"Cevaplar sunucuya gönderilemedi, cihazda saklandı":"Test kaydedildi",bek?"err":"ok");LS.g("ae_q",[]).length?msg("Test tamamlandı.","Cevapların bu bilgisayarda saklandı ancak sunucuya henüz gönderilemedi. Lütfen sayfayı kapatmadan öğretmenine haber ver."):msg("Test tamamlandı. Teşekkürler!")};
  show()}
 
 /* ---- Uygulama modülü (mizaca atanan) + sessiz telemetri ---- */
@@ -97,9 +97,9 @@ function adminLogin(){setHero("لَوْحَةُ الْإِدَارَةِ","Yöne
  $("#ag").onclick=async()=>{ADM=$("#ap").value;const r=await call("adminAll",{pw:ADM});if(!r.ok){$("#m").textContent=r.err||"Hata";toast("Giriş başarısız: "+(r.err||"Hata"),"err");return}AD=r;toast("Yönetici girişi başarılı","ok");nav(()=>panel("og"))}}
 const same=(a,b)=>String(a)===String(b);
 const T=(k,t)=>AD.testler.find(x=>same(x.kod,k)&&x.tur===t);
-const FZ=["FAZ_1_ONTEST","FAZ_2_UYGULAMA","FAZ_3_SONTEST","FAZ_4_KALICILIK"];
+const FZ=["FAZ_0_MIZAC","FAZ_1_ONTEST","FAZ_2_UYGULAMA","FAZ_3_SONTEST","FAZ_4_KALICILIK"];
 const TT=["on","son","kal"];
-const tabOg=()=>`<h2>Öğrenci / şifre ekle</h2><label>Her satıra bir kayıt: <b>KOD ŞİFRE</b><textarea id="bulk" rows="6" placeholder="OGRENCI-01 1234&#10;OGRENCI-02 5678&#10;KONTROL-01 4321"></textarea></label><p class="hint">KONTROL ile başlayan kodlar kontrol grubu, diğerleri deney grubu olur. Kod zaten kayıtlıysa şifresi güncellenir.</p><button class="btn" data-a="add">Kaydet</button><p class="msg" id="am"></p><h2>Kayıtlı (${AD.students.length})</h2><table><tr><th>Kod<th>Şifre<th>Grup<th></tr>${AD.students.map(s=>`<tr><td>${esc(s.kod)}<td>${esc(s.pin)}<td><select data-g="${esc(s.kod)}"><option${s.grup==="DNY"?" selected":""}>DNY</option><option${s.grup==="KNT"?" selected":""}>KNT</option></select><td><button class="btn2" data-a="reset" data-k="${esc(s.kod)}">Test kilidini sıfırla</button><button class="btn2" data-a="del" data-k="${esc(s.kod)}">Sil</button></tr>`).join("")}</table>`;
+const tabOg=()=>`<h2>Öğrenci / şifre ekle</h2><label>Her satıra bir kayıt: <b>KOD ŞİFRE</b><textarea id="bulk" rows="6" placeholder="OGRENCI-01 1234&#10;OGRENCI-02 5678&#10;KONTROL-01 4321"></textarea></label><p class="hint">KONTROL ile başlayan kodlar kontrol grubu olur; diğerleri HAVUZ'da kalır, deney/kontrol ayrımını ölçekten sonra Mizaç Seçimi sekmesinden yaparsın. Kod zaten kayıtlıysa şifresi güncellenir.</p><button class="btn" data-a="add">Kaydet</button><p class="msg" id="am"></p><h2>Kayıtlı (${AD.students.length})</h2><table><tr><th>Kod<th>Şifre<th>Grup<th></tr>${AD.students.map(s=>`<tr><td>${esc(s.kod)}<td>${esc(s.pin)}<td><select data-g="${esc(s.kod)}"><option${s.grup==="DNY"?" selected":""}>DNY</option><option${s.grup==="KNT"?" selected":""}>KNT</option><option${s.grup==="HAVUZ"?" selected":""}>HAVUZ</option></select><td><button class="btn2" data-a="reset" data-k="${esc(s.kod)}">Test kilidini sıfırla</button><button class="btn2" data-a="del" data-k="${esc(s.kod)}">Sil</button></tr>`).join("")}</table>`;
 const tabAn=()=>`<h2>Başarı ve süre</h2><table><tr><th>Kod<th>Grup<th>Mizaç<th>Ön<th>Son<th>Kalıcılık<th>Ort. sn</tr>${AD.students.map(s=>{const z=TT.map(t=>T(s.kod,t)),m=AD.mizac.find(x=>same(x.kod,s.kod)),o=z.filter(Boolean).map(x=>+x.ort_sure);
  return`<tr><td><a href="#" class="lnk" data-a="det" data-k="${esc(s.kod)}">${esc(s.kod)}</a><td>${esc(s.grup)}<td>${m?m.baskin:"-"}${z.map(x=>"<td>"+(x?x.puan:"-")).join("")}<td>${o.length?(o.reduce((a,b)=>a+b,0)/o.length).toFixed(1):"-"}</tr>`}).join("")}</table><div id="dt"></div><button class="btn" data-a="print">Raporu Yazdır / PDF Olarak Kaydet</button>`;
 function det(k){const m=AD.mizac.find(x=>same(x.kod,k)),tl=AD.tel.find(x=>same(x.kod,k));
@@ -110,8 +110,12 @@ const tabEx=()=>`<h2>Veri dışa aktarma</h2><button class="btn" data-a="csv1">S
 const dg=()=>`<h2>Bağlantı durumu</h2><p>Bekleyen kayıt: ${LS.g("ae_q",[]).length}${LS.g("ae_err","")?" · Son hata: "+esc(LS.g("ae_err","")):""}</p><button class="btn" data-a="ping">Bağlantıyı test et</button> <button class="btn" data-a="flush">Bekleyenleri şimdi gönder</button>`;
 const tabAy=()=>dg()+tabAy0();
 const tabAy0=()=>`<h2>Faz kilidi</h2>${FZ.map(f=>`<label><input type="radio" name="fz" value="${f}"${AD.faz===f?" checked":""}>${f}</label>`).join("")}<button class="btn" data-a="faz">Fazı uygula</button><h2>Yönetici şifresi</h2><label>Eski şifre<input id="po" type="password"></label><label>Yeni şifre<input id="pn" type="password"></label><button class="btn" data-a="pw">Şifreyi değiştir</button><p class="msg" id="am"></p>`;
-const TABS={og:["Öğrenciler",tabOg],an:["Analiz ve Rapor",tabAn],ex:["Dışa Aktar",tabEx],ay:["Ayarlar",tabAy]};
-function panel(t){setHero("لَوْحَةُ الْإِدَارَةِ","Yönetici Portalı");app.innerHTML=`<nav class="tabs">${Object.keys(TABS).map(k=>`<button class="tab${k===t?" on":""}" data-a="tab" data-k="${k}">${TABS[k][0]}</button>`).join("")}<button class="tab" data-a="out">Çıkış</button></nav><section class="card" id="tb">${TABS[t][1]()}</section>`;app.dataset.t=t}
+const CN=["YAPARAK","OYUN","KLASIK"];let SEL=new Set();
+const seRows=()=>AD.mizac.filter(m=>AD.students.some(s=>same(s.kod,m.kod))).map(m=>{const s=AD.students.find(x=>same(x.kod,m.kod)),p=[+m.p_yaparak,+m.p_oyun,+m.p_klasik],o=p.slice().sort((a,b)=>b-a);return{kod:m.kod,grup:s.grup,baskin:m.baskin,p,tip:m.alt_tip,fark:o[0]-o[1]}});
+const selUpd=()=>{const r=seRows();CN.forEach(c=>{const e=$("#sc-"+c);if(e){const n=r.filter(x=>x.baskin===c&&SEL.has(String(x.kod))).length;e.textContent=n+" / 10 seçili";e.className="cnt"+(n===10?" full":"")}});const t=$("#sc-top");if(t)t.textContent=SEL.size+" öğrenci seçili"};
+const tabSe=()=>{const r=seRows(),top=AD.students.length;return`<h2>Mizaç dağılımı ve seçim</h2><p class="hint">Kayıtlı ${top} öğrenci · ölçeği tamamlayan ${r.length} · bekleyen ${top-r.length}. “Fark”, en yüksek ile ikinci puan arasındaki farktır; büyükse mizaç profili daha nettir.</p><p><b id="sc-top"></b></p><button class="btn2" data-a="suggest">Her gruptan en net 10'u öner</button><button class="btn2" data-a="clear">Seçimi temizle</button><br><button class="btn" data-a="toDNY">Seçilenleri Deney (DNY) yap</button> <button class="btn2" data-a="toKNT">Seçilenleri Kontrol (KNT) yap</button><p class="msg" id="am"></p>${CN.map(c=>{const l=r.filter(x=>x.baskin===c).sort((x,y)=>y.fark-x.fark);return`<h2>${c} <span class="cnt" id="sc-${c}"></span> <small>(${l.length} kişi)</small></h2><table><tr><th><th>Kod<th>Grup<th>Yaparak<th>Oyun<th>Klasik<th>Alt tip<th>Fark</tr>${l.map(x=>`<tr><td><input type="checkbox" data-sel="${esc(x.kod)}"${SEL.has(String(x.kod))?" checked":""}><td>${esc(x.kod)}<td>${esc(x.grup)}<td>${x.p[0]}<td>${x.p[1]}<td>${x.p[2]}<td>${x.tip}<td>${x.fark}</tr>`).join("")}</table>`}).join("")}`};
+const TABS={og:["Öğrenciler",tabOg],se:["Mizaç Seçimi",tabSe],an:["Analiz ve Rapor",tabAn],ex:["Dışa Aktar",tabEx],ay:["Ayarlar",tabAy]};
+function panel(t){setHero("لَوْحَةُ الْإِدَارَةِ","Yönetici Portalı");app.innerHTML=`<nav class="tabs">${Object.keys(TABS).map(k=>`<button class="tab${k===t?" on":""}" data-a="tab" data-k="${k}">${TABS[k][0]}</button>`).join("")}<button class="tab" data-a="out">Çıkış</button></nav><section class="card" id="tb">${TABS[t][1]()}</section>`;app.dataset.t=t;if(t==="se")selUpd()}
 async function reload(t,m){const r=await call("adminAll",{pw:ADM});if(r.ok)AD=r;panel(t);if(m){if($("#am"))$("#am").textContent=m;toast(m,/hata|geçersiz|en az|gönderilemedi/i.test(m)?"err":"ok")}}
 const csv=rows=>"\uFEFF"+rows.map(r=>r.map(v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
 function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -131,18 +135,21 @@ app.onclick=async e=>{const b=e.target.closest("[data-a],[data-s],[data-c]");if(
  if(a==="det"){e.preventDefault();return det(d.k)}
  if(!AD)return;
  if(a==="tab")return nav(()=>panel(d.k));
+ if(a==="clear"){SEL=new Set();return panel("se")}
+ if(a==="suggest"){SEL=new Set();CN.forEach(c=>seRows().filter(x=>x.baskin===c).sort((x,y)=>y.fark-x.fark).slice(0,10).forEach(x=>SEL.add(String(x.kod))));toast("Her gruptan en net 10 öğrenci önerildi","ok");return panel("se")}
+ if(a==="toDNY"||a==="toKNT"){const g=a==="toDNY"?"DNY":"KNT",l=[...SEL];if(!l.length){toast("Önce öğrenci seç","err");return}const c=CN.map(k=>k+": "+seRows().filter(x=>SEL.has(String(x.kod))&&x.baskin===k).length).join(", ");if(!confirm(l.length+" öğrenci "+g+" grubuna alınacak ("+c+"). Onaylıyor musun?"))return;const r=await call("adminGrupToplu",{pw:ADM,list:l,grup:g});return reload("se",r.ok?r.guncellenen+" öğrenci "+g+" grubuna alındı.":r.err)}
  if(a==="print")return nav(()=>{window.print();toast("Yazdırma penceresi açıldı. PDF olarak kaydedebilirsiniz.","ok")},"Rapor hazırlanıyor…");
  if(a==="csv1"){csvSum();return toast("Özet CSV indirildi","ok")}if(a==="csv2"){csvRaw();return toast("Ham madde CSV indirildi","ok")}
  if(a==="flush"){busy(1,"Kayıtlar gönderiliyor…");await flush();busy(0);const n=LS.g("ae_q",[]).length;return reload("ay",n?n+" kayıt hâlâ gönderilemedi.":"Bekleyen tüm kayıtlar gönderildi.")}
  if(a==="ping"){toast("Bağlantı test ediliyor…");const p=await call("adminPing",{pw:ADM});toast(p.ok?"Bağlantı başarılı":"Bağlantı başarısız: "+(p.err||""),p.ok?"ok":"err");$("#am").textContent=p.ok?`Bağlantı tamam. E-Tablo: ${p.tablo} · Kod sürümü: ${p.surum} · Sekmeler: ${p.sekmeler.join(", ")}`:p.err;return}
  let r;
- if(a==="add"){const list=$("#bulk").value.split("\n").map(l=>l.trim().split(/[\s,;]+/)).filter(x=>x[0]).map(x=>{const kod=x[0].toUpperCase();return{kod,pin:x[1]||"",grup:/^KONTROL/.test(kod)?"KNT":"DNY"}});
+ if(a==="add"){const list=$("#bulk").value.split("\n").map(l=>l.trim().split(/[\s,;]+/)).filter(x=>x[0]).map(x=>{const kod=x[0].toUpperCase();return{kod,pin:x[1]||"",grup:/^KONTROL/.test(kod)?"KNT":"HAVUZ"}});
   r=await call("adminAdd",{pw:ADM,list});return reload("og",r.ok?`${r.eklenen} yeni, ${r.guncellenen} güncellenen kayıt.`:r.err)}
  if(a==="del"&&confirm("Öğrenci ve tüm verileri silinsin mi?")){await call("adminDel",{pw:ADM,kod:d.k});return reload("og")}
  if(a==="reset"&&confirm("Bu öğrencinin test kilitleri sıfırlansın mı?")){await call("adminReset",{pw:ADM,kod:d.k});return reload("og")}
  if(a==="faz"){const f=$("input[name=fz]:checked");if(!f)return;r=await call("adminFaz",{pw:ADM,faz:f.value});return reload("ay",r.ok?"Faz güncellendi.":r.err)}
  if(a==="pw"){const y=$("#pn").value;if(y.length<6){$("#am").textContent="Yeni şifre en az 6 karakter olmalı.";toast("Yeni şifre en az 6 karakter olmalı","err");return}
   r=await call("adminPw",{pw:$("#po").value,yeni:y});if(r.ok)ADM=y;$("#am").textContent=r.ok?"Şifre değiştirildi.":r.err;toast(r.ok?"Şifre değiştirildi":(r.err||"Hata"),r.ok?"ok":"err")}};
-app.onchange=async e=>{const g=e.target.dataset&&e.target.dataset.g;if(g&&AD){const r=await call("adminGrup",{pw:ADM,kod:g,grup:e.target.value});toast(r.ok?"Grup güncellendi":"Grup güncellenemedi",r.ok?"ok":"err")}};
+app.onchange=async e=>{const sl=e.target.dataset&&e.target.dataset.sel;if(sl!==undefined){e.target.checked?SEL.add(sl):SEL.delete(sl);return selUpd()}const g=e.target.dataset&&e.target.dataset.g;if(g&&AD){const r=await call("adminGrup",{pw:ADM,kod:g,grup:e.target.value});toast(r.ok?"Grup güncellendi":"Grup güncellenemedi",r.ok?"ok":"err")}};
 login();
 })();

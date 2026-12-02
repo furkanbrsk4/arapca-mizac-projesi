@@ -14,7 +14,7 @@ footer{background:var(--night-deep);color:var(--blush);text-align:center;padding
 .card.narrow{max-width:440px;margin:5vh auto 0}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 label{display:block;margin:14px 0;font-weight:500}
-input:not([type=radio]),select,textarea{display:block;width:100%;padding:11px 13px;margin-top:6px;font:inherit;color:var(--ink);border:1px solid #c9b79a;border-radius:10px;background:#fff;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+input:not([type=radio]):not([type=checkbox]),select,textarea{display:block;width:100%;padding:11px 13px;margin-top:6px;font:inherit;color:var(--ink);border:1px solid #c9b79a;border-radius:10px;background:#fff;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,163,61,.25)}
 input[type=radio]{display:inline;width:auto;margin-right:8px;accent-color:var(--terracotta)}
 .btn,.tab,.btn2,.opt{font:500 1rem 'Karla','Segoe UI',sans-serif;border:0;cursor:pointer;transition:transform .2s var(--ease),filter .2s var(--ease),background .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease)}
@@ -105,3 +105,5 @@ tr:nth-child(even) td{background:#fbf5e9}
 .lg .card::before{display:none}
 @media(max-width:600px){.hero{flex-direction:column-reverse;align-items:flex-start;gap:0;padding:12px 18px;border-radius:22px}.hero .ar{font-size:1.8rem;line-height:2}.hero h1{font-size:1.35rem}.card::before{left:16px;right:16px}}
 @media print{.hero{display:none!important}}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--terracotta);cursor:pointer}
+.cnt{font:500 1rem Karla,sans-serif;color:var(--terracotta)}.cnt.full{color:#3d8a5a;font-weight:700}
