@@ -286,7 +286,10 @@ function setHero(ar,tr){const h=$("#hero");if(!ar){h.style.display="none";return
 function say(w){
   if(MT)MT.ses++;
   const word=encodeURIComponent(w.a);
-  const tiers=["audio/k"+(w.i+1)+".mp3","assets/audio/k"+(w.i+1)+".mp3"];
+  const tiers=[
+    "audio/k"+(w.i+1)+".mp3",
+    "https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+word
+  ];
   let i=0;
   const browser=()=>{try{
     speechSynthesis.cancel();
@@ -295,14 +298,8 @@ function say(w){
     if(v)s.voice=v;
     speechSynthesis.speak(s);
   }catch(e){console.warn("Tarayıcı sesi yok:",e)}};
-  const online=()=>{
-    const a=new Audio("https://api.streamelements.com/kappa/v2/speech?voice=ar-XA-Wavenet-B&text="+word);
-    a.onerror=browser;
-    const p=a.play();
-    if(p&&p.catch)p.catch(browser);
-  };
   const dene=()=>{
-    if(i>=tiers.length)return online();
+    if(i>=tiers.length)return browser();
     const a=new Audio(tiers[i++]);
     a.onerror=dene;
     const p=a.play();
