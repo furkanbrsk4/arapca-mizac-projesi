@@ -283,9 +283,33 @@ document.documentElement.style.setProperty("--logo","url("+window.LOGO+")");
 {const fi=document.createElement("link");fi.rel="icon";fi.href=window.LOGO;document.head.appendChild(fi)}
 function setHero(ar,tr){const h=$("#hero");if(!ar){h.style.display="none";return}h.style.display="";h.innerHTML=`<div><small>Mizaçtan Kelimeye</small><h1>${esc(tr)}</h1></div><p class="ar" dir="rtl" lang="ar">${ar}</p>`}
 
-function say(w){if(MT)MT.ses++;let d=0;
- const f=()=>{if(d++)return;try{speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(w.a);s.lang="ar-SA";speechSynthesis.speak(s)}catch(e){}};
- try{const a=new Audio("assets/audio/k"+(w.i+1)+".mp3");a.onerror=f;const p=a.play();if(p&&p.catch)p.catch(f)}catch(e){f()}}
+function say(w){
+  if(MT)MT.ses++;
+  const word=encodeURIComponent(w.a);
+  const tiers=["audio/k"+(w.i+1)+".mp3","assets/audio/k"+(w.i+1)+".mp3"];
+  let i=0;
+  const browser=()=>{try{
+    speechSynthesis.cancel();
+    const s=new SpeechSynthesisUtterance(w.a);s.lang="ar-SA";s.rate=0.85;
+    const v=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith("ar"))[0];
+    if(v)s.voice=v;
+    speechSynthesis.speak(s);
+  }catch(e){console.warn("Tarayıcı sesi yok:",e)}};
+  const online=()=>{
+    const a=new Audio("https://api.streamelements.com/kappa/v2/speech?voice=ar-XA-Wavenet-B&text="+word);
+    a.onerror=browser;
+    const p=a.play();
+    if(p&&p.catch)p.catch(browser);
+  };
+  const dene=()=>{
+    if(i>=tiers.length)return online();
+    const a=new Audio(tiers[i++]);
+    a.onerror=dene;
+    const p=a.play();
+    if(p&&p.catch)p.catch(dene);
+  };
+  dene();
+}
 
 function msg(t,s){setHero("مَرْحَبًا","Mizaçtan Kelimeye");app.innerHTML=`<section class="card"><h1>${esc(t)}</h1>${s?`<p>${esc(s)}</p>`:""}<button class="btn" data-a="out">Çıkış</button></section>`}
 function out(){clearInterval(timer);MT=null;U=null;ADM=null;AD=null;login()}
